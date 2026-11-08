@@ -1,0 +1,115 @@
+# tracking URI: sqlite:///mlflow.db
+
+## promotion_gate(default thresholds)
+{
+  "thresholds": "defaults",
+  "registry_versions": {
+    "prod": 1,
+    "candidate": 2
+  },
+  "metrics": {
+    "prod": {
+      "mae": 11.955,
+      "mae_rush": 19.68,
+      "mae_rain": 11.623,
+      "p95_ms": 2.132,
+      "p50_ms": 1.926,
+      "n_rows": 2000,
+      "n_rush": 571,
+      "n_rain": 994
+    },
+    "candidate": {
+      "mae": 6.105,
+      "mae_rush": 8.58,
+      "mae_rain": 6.285,
+      "p95_ms": 1.831,
+      "p50_ms": 1.712,
+      "n_rows": 2000,
+      "n_rush": 571,
+      "n_rain": 994
+    }
+  },
+  "criteria": {
+    "mae_rel_gain": true,
+    "p95_latency": true,
+    "rush_slice": true,
+    "rain_slice": true
+  },
+  "promote": true,
+  "details": {
+    "mae_rel_gain": {
+      "value": 0.4894,
+      "limit": ">= 0.03"
+    },
+    "p95_latency": {
+      "value": 1.831,
+      "limit": "<= 10.0 ms"
+    },
+    "rush_slice": {
+      "value": 8.58,
+      "limit": "<= 20.664"
+    },
+    "rain_slice": {
+      "value": 6.285,
+      "limit": "<= 12.204"
+    }
+  }
+}
+
+## promotion_gate(min_rel_gain=0.6)
+{
+  "thresholds": {
+    "min_rel_gain": 0.6
+  },
+  "registry_versions": {
+    "prod": 1,
+    "candidate": 2
+  },
+  "metrics": {
+    "prod": {
+      "mae": 11.955,
+      "mae_rush": 19.68,
+      "mae_rain": 11.623,
+      "p95_ms": 2.182,
+      "p50_ms": 1.924,
+      "n_rows": 2000,
+      "n_rush": 571,
+      "n_rain": 994
+    },
+    "candidate": {
+      "mae": 6.105,
+      "mae_rush": 8.58,
+      "mae_rain": 6.285,
+      "p95_ms": 1.783,
+      "p50_ms": 1.681,
+      "n_rows": 2000,
+      "n_rush": 571,
+      "n_rain": 994
+    }
+  },
+  "criteria": {
+    "mae_rel_gain": false,
+    "p95_latency": true,
+    "rush_slice": true,
+    "rain_slice": true
+  },
+  "promote": false,
+  "details": {
+    "mae_rel_gain": {
+      "value": 0.4894,
+      "limit": ">= 0.6"
+    },
+    "p95_latency": {
+      "value": 1.783,
+      "limit": "<= 10.0 ms"
+    },
+    "rush_slice": {
+      "value": 8.58,
+      "limit": "<= 20.664"
+    },
+    "rain_slice": {
+      "value": 6.285,
+      "limit": "<= 12.204"
+    }
+  }
+}

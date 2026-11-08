@@ -1,0 +1,33 @@
+smoke test against http://localhost:8000  (expect v1)
+  [PASS] health: /healthz is 200 + status ok                /healthz -> {'status': 'ok', 'model_version': 'v1'}
+  [PASS] version: serves v1                                 model_version=v1
+  [PASS] contract: 3 finite ETAs, 1 decimal, deterministic  3 rows -> [33.0, 123.3, 252.2] min; deterministic; request id echoed
+  [PASS] contract: batch == one-by-one (order kept)         batch == one-by-one, order kept: [10.5, 385.8, 153.5, 159.2]
+  [PASS] sanity: longer distance never shortens ETA         distance_km [2, 10, 30, 60, 120] -> ETA [25.3, 45.9, 97.5, 174.9, 329.6]
+  [PASS] sanity: heavier traffic never shortens ETA         traffic_index [0.0, 0.25, 0.5, 0.75, 1.0] -> ETA [67.5, 78.2, 88.9, 99.5, 110.2]
+  [PASS] sanity: more stops never shorten ETA               n_stops [1, 5, 10, 20] -> ETA [67.3, 84.6, 106.2, 149.5]
+  [PASS] validation: invalid input -> 422                   distance_km=-5->422, hour=25->422, 200 km + 30 stops->422, empty->422
+  [PASS] latency: p95 <= 80 ms                              100 single-row requests: p50 2.7 ms, p95 4.4 ms (limit 80.0 ms)
+RESULT: PASS -- 9/9 checks passed
+smoke test against http://localhost:8000  (expect v2)
+  [PASS] health: /healthz is 200 + status ok                /healthz -> {'status': 'ok', 'model_version': 'v2'}
+  [PASS] version: serves v2                                 model_version=v2
+  [PASS] contract: 3 finite ETAs, 1 decimal, deterministic  3 rows -> [31.5, 112.9, 244.7] min; deterministic; request id echoed
+  [PASS] contract: batch == one-by-one (order kept)         batch == one-by-one, order kept: [17.0, 320.6, 133.8, 122.3]
+  [PASS] sanity: longer distance never shortens ETA         distance_km [2, 10, 30, 60, 120] -> ETA [25.6, 42.5, 98.0, 154.1, 267.7]
+  [PASS] sanity: heavier traffic never shortens ETA         traffic_index [0.0, 0.25, 0.5, 0.75, 1.0] -> ETA [67.8, 76.5, 89.0, 104.6, 113.3]
+  [PASS] sanity: more stops never shorten ETA               n_stops [1, 5, 10, 20] -> ETA [68.6, 84.9, 110.7, 146.7]
+  [PASS] validation: invalid input -> 422                   distance_km=-5->422, hour=25->422, 200 km + 30 stops->422, empty->422
+  [PASS] latency: p95 <= 80 ms                              100 single-row requests: p50 2.0 ms, p95 4.2 ms (limit 80.0 ms)
+RESULT: PASS -- 9/9 checks passed
+smoke test against http://127.0.0.1:8100  (expect v2, X-Beta: 1)
+  [PASS] health: /healthz is 200 + status ok                /healthz -> {'status': 'ok', 'weight': 0.1, 'experiment_key': 'eta-v2-canary'}
+  [PASS] version: serves v2                                 model_version=v2
+  [PASS] contract: 3 finite ETAs, 1 decimal, deterministic  3 rows -> [31.5, 112.9, 244.7] min; deterministic; request id n/a
+  [PASS] contract: batch == one-by-one (order kept)         batch == one-by-one, order kept: [17.0, 320.6, 133.8, 122.3]
+  [PASS] sanity: longer distance never shortens ETA         distance_km [2, 10, 30, 60, 120] -> ETA [25.6, 42.5, 98.0, 154.1, 267.7]
+  [PASS] sanity: heavier traffic never shortens ETA         traffic_index [0.0, 0.25, 0.5, 0.75, 1.0] -> ETA [67.8, 76.5, 89.0, 104.6, 113.3]
+  [PASS] sanity: more stops never shorten ETA               n_stops [1, 5, 10, 20] -> ETA [68.6, 84.9, 110.7, 146.7]
+  [PASS] validation: invalid input -> 422                   distance_km=-5->422, hour=25->422, 200 km + 30 stops->422, empty->422
+  [PASS] latency: p95 <= 80 ms                              100 single-row requests: p50 7.9 ms, p95 11.9 ms (limit 80.0 ms)
+RESULT: PASS -- 9/9 checks passed

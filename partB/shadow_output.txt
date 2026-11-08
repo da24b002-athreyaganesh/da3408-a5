@@ -1,0 +1,22 @@
+# tracking URI: sqlite:///mlflow.db
+{
+  "requests_per_server": 200,
+  "served_versions": {
+    "prod": [
+      "v1"
+    ],
+    "candidate": [
+      "v2"
+    ]
+  },
+  "mean_abs_diff_min": 9.48,
+  "median_abs_diff_min": 7.1,
+  "max_abs_diff_min": 51.7,
+  "pct_diff_gt_10_min": 35.0,
+  "prod_p50_ms": 4.46,
+  "prod_p95_ms": 6.14,
+  "candidate_p50_ms": 4.5,
+  "candidate_p95_ms": 6.54,
+  "prod_mae_vs_label_min": 11.42,
+  "candidate_mae_vs_label_min": 6.11
+}

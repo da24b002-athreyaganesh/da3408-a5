@@ -1,0 +1,60 @@
+
+======== deploy build(weight=0.2) on a 2-CPU Ray ===============================
+deployed weight=0.2 extra_work_ms=0.0 in 3.2s
+
+======== deployment configuration (fractional CPUs, replicas, autoscaling) =====
+Ray cluster resources : {'memory': 3294515200.0, 'CPU': 2.0}
+CPU still available   : 1.15 (reserved = router 0.1 + prod 2 x 0.25 + candidate n x 0.25)
+replica states        : {'EtaModelProd': {'RUNNING': 2}, 'EtaModelCandidate': {'RUNNING': 1}, 'EtaRouter': {'RUNNING': 1}}
+candidate autoscaling : {'min_replicas': 1, 'initial_replicas': 1, 'max_replicas': 3, 'target_ongoing_requests': 2, 'upscale_delay_s': 5, 'downscale_delay_s': 60, 'look_back_period_s': 15}
+worst-case CPU at max replicas = 1.35 of 2.0
+
+======== (a) share of 1000 distinct customers routed to the candidate ==========
+arms: {'v1': 786, 'v2': 214} -> candidate share = 0.214 (target 0.200 +- 0.040)
+offline recomputation with eta_ray.bucket(): 0.214 (identical => routing is the hash, not luck)
+replicas that answered: prod=2, candidate=1
+
+======== (b) 200 customers, second call ========================================
+same arm on second call: 200/200  (sample: [('cust-00000', 'v1'), ('cust-00001', 'v1'), ('cust-00002', 'v1'), ('cust-00003', 'v2'), ('cust-00004', 'v1')] ...)
+
+======== (c) delete + redeploy the identical app, then the same 200 customers ==
+application deleted; replica states now: {}
+deployed weight=0.2 extra_work_ms=0.0 in 2.1s
+replica ids before: ['h1pksshk', 'm7jxj8yc', 'v51o6agf']
+replica ids after : ['4mlk5do9', '80dz4u68', '9npa0n0i']  (overlap: 0 => new processes)
+same arm after redeploy: 200/200
+
+======== (d) raise weight 0.2 -> 0.5 (in-place update of the router), all 1000 customers 
+deployed weight=0.5 extra_work_ms=0.0 in 4.0s
+candidate customers at 0.2: 214; at 0.5: 499 (share 0.499)
+moved prod -> candidate: 285;  moved candidate -> prod: 0
+
+======== (e) X-Beta: 1 forces the candidate (50 customers that are on prod) ====
+with header   : 50/50 answered by v2 (routing='x-beta')
+without header: 50/50 still on v1 (the override is per request, it does not re-bucket)
+
+======== optional: candidate autoscaling under load (X-Beta forces every request to v2) 
+deployed weight=0.2 extra_work_ms=40 in 4.0s
+  t=  0s  candidate replicas running=1 (incl. starting=1)
+  t=  2s  candidate replicas running=1 (incl. starting=1)
+  t=  4s  candidate replicas running=1 (incl. starting=1)
+  t=  6s  candidate replicas running=1 (incl. starting=1)
+  t=  8s  candidate replicas running=1 (incl. starting=1)
+  t= 10s  candidate replicas running=1 (incl. starting=1)
+  t= 12s  candidate replicas running=1 (incl. starting=1)
+  t= 14s  candidate replicas running=1 (incl. starting=1)
+  t= 16s  candidate replicas running=1 (incl. starting=2)
+  t= 18s  candidate replicas running=2 (incl. starting=2)
+  t= 20s  candidate replicas running=2 (incl. starting=2)
+  t= 22s  candidate replicas running=2 (incl. starting=2)
+  t= 25s  candidate replicas running=2 (incl. starting=2)
+requests sent: 605 in 25s; max running candidate replicas = 2
+(downscale back to 1 happens after downscale_delay_s = 60 s of low load; not waited for here)
+
+======== SUMMARY: all assertions passed ========================================
+  (a) PASS  share=0.214
+  (b) PASS  200/200
+  (c) PASS  200/200 after redeploy
+  (d) PASS  0 moved back, 285 moved up, share=0.499
+  (e) PASS  50/50 forced
+[33m(raylet)[0m Task ServeController.graceful_shutdown failed. There are infinite retries remaining, so the task will be retried. Error: The actor is dead because it was killed by `ray.kill`.
