@@ -3,6 +3,7 @@
 **Name:** Athreya Ganesh · **Roll no.:** DA24B002
 
 **Video:** https://drive.google.com/file/d/1U3feX_U8cz0iBRHSQlJnIWHSZwGP3ruu/view?usp=sharing
+(also in this repo: [`video/da24b002.mp4`](video/da24b002.mp4))
 
 ## Machine
 
